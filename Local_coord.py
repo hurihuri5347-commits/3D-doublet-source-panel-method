@@ -9,8 +9,9 @@ def Local_coord(geom,collocation,V_inf,alpha):
     sig = np.zeros((geom.shape[0]-1, geom.shape[1]-1))    # 패널 시그마 값 저장
     uInf = V_inf * np.cos(alpha)
     wInf = V_inf * np.sin(alpha)
-
+    Vinf_vec = np.array([uInf, 0.0, wInf])
     Ns,Nc,_ = geom.shape
+    
     for i in range(Ns-1):
         for j in range(Nc-1):
             P1 = geom[i,j,:]
@@ -22,7 +23,8 @@ def Local_coord(geom,collocation,V_inf,alpha):
             # 회전행렬
             r[i,j,:], S[i,j] = Panel(P1,P2,P4,P3)
 
-            sig[i,j] = r[i,j,6]*uInf + r[i,j,8]*wInf # 시그마 값 계산
+            eu, ev, ew = r[i,j,0:3], r[i,j,3:6], r[i,j,6:9]
+            sig[i,j] = - np.dot(ew, Vinf_vec)   # 부호 수정
 
             # 패널 좌표 로컬 좌표계 변환
             Lc[i,j,0:3] = Convert(P0,P1,r[i,j,:])
